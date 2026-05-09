@@ -1,128 +1,140 @@
-import React from 'react';
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity, SafeAreaView } from 'react-native';
-// Ensure these paths are correct and files use .tsx
-import { AuthProvider, useAuth } from './context/AuthContext'; 
-import Navbar from './components/Navbar';
-import Login from './pages/Login';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
 
-// 1. Define an Interface for your Product
-interface Product {
-  id: number;
-  name: string;
-  price: string;
-}
+const { width } = Dimensions.get('window');
 
-const ProductList: React.FC = () => {
-  const products: Product[] = [
-    { id: 1, name: "Knalpot Racing Proliner", price: "Rp 1.200.000" },
-    { id: 2, name: "Master Rem Radial RCB", price: "Rp 850.000" },
-    { id: 3, name: "Velg Jari-Jari Gold", price: "Rp 2.500.000" },
-  ];
-
-  return (
-    <View style={styles.grid}>
-      {products.map(product => (
-        <View key={product.id} style={styles.card}>
-          <View style={styles.placeholder}>
-            <Text>Part Image</Text>
-          </View>
-          <Text style={styles.productName}>{product.name}</Text>
-          <Text style={styles.price}>{product.price}</Text>
-          <TouchableOpacity style={styles.buyBtn}>
-            <Text style={{ color: 'white', fontWeight: 'bold' }}>Add to Cart</Text>
-          </TouchableOpacity>
-        </View>
-      ))}
-    </View>
-  );
-};
-
-const MainContent: React.FC = () => {
-  // 2. The 'user' variable needs to be typed in your AuthContext.js/tsx
-  const { user } = useAuth();
-
-  return (
-    <ScrollView style={styles.container}>
-      {user ? (
-        <View>
-          <Text style={styles.title}>Available Indo Parts</Text>
-          <ProductList />
-        </View>
-      ) : (
-        <View style={styles.center}>
-          <Text style={styles.title}>Exclusive Catalog</Text>
-          <Text style={{ marginBottom: 20 }}>Please login to view parts.</Text>
-          <Login />
-        </View>
-      )}
-    </ScrollView>
-  );
-};
+const GRAMMAR_DATA = [
+  {
+    rule: "Present Perfect",
+    formula: "Subject + have/has + Past Participle",
+    usage: "Unspecified time, life experience, or ongoing states.",
+    example: "I have visited Tokyo.",
+    color: ['#4c669f', '#3b5998', '#192f6a']
+  },
+  {
+    rule: "Past Simple",
+    formula: "Subject + Verb-ed (or irregular)",
+    usage: "Finished actions at a specific time in the past.",
+    example: "I visited Tokyo in 2022.",
+    color: ['#ff9966', '#ff5e62']
+  }
+];
 
 export default function App() {
+  const [index, setIndex] = useState(0);
+
+  const toggleRule = () => {
+    setIndex((prev) => (prev === 0 ? 1 : 0));
+  };
+
+  const current = GRAMMAR_DATA[index];
+
   return (
-    <AuthProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#f4f4f4' }}>
-        <Navbar />
-        <MainContent />
-      </SafeAreaView>
-    </AuthProvider>
+    <View style={styles.container}>
+      <StatusBar style="light" />
+      
+      <LinearGradient colors={current.color} style={styles.card}>
+        <Text style={styles.label}>Grammar Point</Text>
+        <Text style={styles.title}>{current.rule}</Text>
+        
+        <View style={styles.divider} />
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Structure</Text>
+          <Text style={styles.text}>{current.formula}</Text>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>When to use</Text>
+          <Text style={styles.text}>{current.usage}</Text>
+        </View>
+
+        <View style={styles.exampleBox}>
+          <Text style={styles.exampleText}>"{current.example}"</Text>
+        </View>
+      </LinearGradient>
+
+      <TouchableOpacity style={styles.button} onPress={toggleRule}>
+        <Text style={styles.buttonText}>Switch to {index === 0 ? "Past Simple" : "Present Perfect"}</Text>
+      </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    padding: 15,
-  },
-  center: {
+    flex: 1,
+    backgroundColor: '#f0f2f5',
     alignItems: 'center',
-    marginTop: 50,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginVertical: 15,
-  },
-  grid: {
-    flexDirection: 'column',
-    // gap: 15 is only supported in RN 0.71+. 
-    // If it fails, remove this and use marginBottom in 'card'
-    gap: 15, 
+    justifyContent: 'center',
+    padding: 20,
   },
   card: {
-    backgroundColor: '#fff',
-    padding: 15,
-    borderRadius: 10,
-    elevation: 3,
+    width: width * 0.85,
+    borderRadius: 25,
+    padding: 30,
+    elevation: 10,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    alignItems: 'center',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
   },
-  placeholder: {
-    width: '100%',
-    height: 120,
-    backgroundColor: '#eee',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
+  label: {
+    color: 'rgba(255,255,255,0.7)',
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
   },
-  productName: {
-    fontSize: 16,
+  title: {
+    color: '#fff',
+    fontSize: 32,
+    fontWeight: '800',
+    marginBottom: 10,
+  },
+  divider: {
+    height: 2,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    marginVertical: 20,
+  },
+  section: {
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: 14,
     fontWeight: '600',
+    marginBottom: 5,
+  },
+  text: {
+    color: '#fff',
+    fontSize: 18,
+    lineHeight: 24,
+  },
+  exampleBox: {
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    padding: 15,
+    borderRadius: 12,
     marginTop: 10,
   },
-  price: {
-    color: '#e74c3c',
-    fontWeight: 'bold',
-    marginVertical: 5,
+  exampleText: {
+    color: '#fff',
+    fontStyle: 'italic',
+    fontSize: 16,
+    textAlign: 'center',
   },
-  buyBtn: {
-    backgroundColor: '#27ae60',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 5,
-    marginTop: 5,
+  button: {
+    marginTop: 40,
+    backgroundColor: '#192f6a',
+    paddingVertical: 15,
+    paddingHorizontal: 30,
+    borderRadius: 50,
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 16,
   },
 });
